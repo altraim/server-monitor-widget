@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Server Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="widget" id="widget">
+    <header class="titlebar">
+      <div class="brand">
+        <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+        <span class="brand-name">server monitor</span>
+      </div>
+      <div class="title-actions">
+        <button class="icon-btn" id="settings-open" type="button" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3v-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3h4v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.1.37.32.7.6 1 .3.28.68.42 1.1.4H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z"/>
+          </svg>
+        </button>
+        <button class="icon-btn close-btn" id="close-app" type="button" title="Скрыть в трей" aria-label="Скрыть в трей">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="main-view" id="main-view">
+      <div class="rows">
+        <div class="row" data-metric="cpu">
+          <span class="label">cpu load</span>
+          <span class="value" id="val-cpu">--</span>
+          <span class="bar"><span class="fill" id="fill-cpu"></span></span>
+        </div>
+        <div class="row" data-metric="ram">
+          <span class="label">memory</span>
+          <span class="value" id="val-ram">--</span>
+          <span class="bar"><span class="fill" id="fill-ram"></span></span>
+        </div>
+        <div class="row" data-metric="storage">
+          <span class="label">storage</span>
+          <span class="value" id="val-storage">--</span>
+          <span class="bar"><span class="fill" id="fill-storage"></span></span>
+        </div>
+      </div>
+
+      <div class="temp-group">
+        <h2 class="group-title">temperature</h2>
+        <div class="row" data-metric="temp">
+          <span class="label">cpu temp</span>
+          <span class="value" id="val-temp-cpu">--</span>
+          <span class="bar"><span class="fill" id="fill-temp-cpu"></span></span>
+        </div>
+        <div class="row" data-metric="temp">
+          <span class="label">gpu temp</span>
+          <span class="value" id="val-temp-gpu">--</span>
+          <span class="bar"><span class="fill" id="fill-temp-gpu"></span></span>
+        </div>
+        <div class="row" data-metric="temp">
+          <span class="label">nvme temp</span>
+          <span class="value" id="val-temp-nvme">--</span>
+          <span class="bar"><span class="fill" id="fill-temp-nvme"></span></span>
+        </div>
+        <div class="row" data-metric="temp">
+          <span class="label">ram temp</span>
+          <span class="value" id="val-temp-ram">--</span>
+          <span class="bar"><span class="fill" id="fill-temp-ram"></span></span>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <span id="host">--</span>
+        <span id="stamp">--:--:--</span>
+      </footer>
+    </section>
+
+    <section class="settings-view" id="settings-view" hidden>
+      <div class="settings-head">
+        <button class="back-btn" id="settings-back" type="button">← назад</button>
+        <span class="settings-title">настройки</span>
+      </div>
+
+      <div class="settings-scroll">
+        <div class="setting-group">
+          <div class="setting-label"><span>угол экрана</span></div>
+          <div class="corner-grid">
+            <button class="option-btn" type="button" data-corner="top-left">↖ сверху слева</button>
+            <button class="option-btn" type="button" data-corner="top-right">↗ сверху справа</button>
+            <button class="option-btn" type="button" data-corner="bottom-left">↙ снизу слева</button>
+            <button class="option-btn" type="button" data-corner="bottom-right">↘ снизу справа</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label"><span>монитор</span></div>
+          <select class="select-input" id="display-select" aria-label="Монитор"></select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label"><span>адрес API</span></div>
+          <input class="text-input" id="api-url" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://server/api/stats" aria-label="Адрес API">
+          <div class="api-actions">
+            <button class="option-btn api-apply" id="api-apply" type="button">применить</button>
+            <button class="option-btn" id="api-reset" type="button">по умолчанию</button>
+          </div>
+          <div class="api-message" id="api-message" aria-live="polite"></div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>размер виджета</span>
+            <span id="scale-value">100%</span>
+          </div>
+          <input type="range" id="scale" min="80" max="130" step="5" value="100" aria-label="Размер виджета">
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>прозрачность</span>
+            <span id="transparency-value">45%</span>
+          </div>
+          <input type="range" id="transparency" min="0" max="85" step="5" value="45" aria-label="Прозрачность">
+        </div>
+
+        <div class="setting-group toggle-row">
+          <span class="setting-name">эффект стекла (blur)</span>
+          <label class="switch">
+            <input type="checkbox" id="blur-toggle">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="setting-group toggle-row">
+          <span class="setting-name">запуск с Windows</span>
+          <label class="switch">
+            <input type="checkbox" id="autostart-toggle">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="setting-group toggle-row">
+          <span class="setting-name">перемещение окна</span>
+          <label class="switch">
+            <input type="checkbox" id="drag-toggle">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label"><span>цветовая палитра</span></div>
+          <div class="palette-grid" id="palette-grid"></div>
+          <div class="custom-colors">
+            <label class="color-field">
+              <span>cpu</span>
+              <input type="color" data-color="cpu" aria-label="Цвет CPU">
+            </label>
+            <label class="color-field">
+              <span>ram</span>
+              <input type="color" data-color="ram" aria-label="Цвет RAM">
+            </label>
+            <label class="color-field">
+              <span>storage</span>
+              <input type="color" data-color="storage" aria-label="Цвет хранилища">
+            </label>
+            <label class="color-field">
+              <span>temp</span>
+              <input type="color" data-color="temp" aria-label="Цвет температуры">
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="palettes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
