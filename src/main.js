@@ -21,7 +21,12 @@ const BASE_WIDTH = 180;
 const MIN_CSS_HEIGHT = 100;
 const MAX_CSS_HEIGHT = 2000;
 const FALLBACK_MAIN_HEIGHT = 400;
-const ICON_PATH = path.join(__dirname, "..", "assets", "icon.ico");
+const ICON_PATH = path.join(
+  __dirname,
+  "..",
+  "assets",
+  IS_WINDOWS ? "icon.ico" : "icon.png",
+);
 
 app.setName("ServerMonitorWidget");
 
