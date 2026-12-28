@@ -144,6 +144,18 @@ function cornerBounds(width, height) {
   };
 }
 
+function clampToDisplay(bounds, width, height) {
+  const area = screen.getDisplayMatching(bounds).workArea;
+  const maxX = area.x + Math.max(0, area.width - width);
+  const maxY = area.y + Math.max(0, area.height - height);
+  return {
+    x: Math.round(Math.max(area.x, Math.min(maxX, bounds.x))),
+    y: Math.round(Math.max(area.y, Math.min(maxY, bounds.y))),
+    width: Math.max(1, Math.round(width)),
+    height: Math.max(1, Math.round(height)),
+  };
+}
+
 function positionWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) {
     return;
@@ -182,10 +194,12 @@ function fitWindow(cssHeight) {
   }
   lastContentHeight = Math.max(MIN_CSS_HEIGHT, Math.min(MAX_CSS_HEIGHT, height));
   const scale = settings.scale / 100;
-  mainWindow.setBounds(
-    cornerBounds(BASE_WIDTH * scale, lastContentHeight * scale),
-    false,
-  );
+  const width = BASE_WIDTH * scale;
+  const heightPx = lastContentHeight * scale;
+  const bounds = hasShownWindow
+    ? clampToDisplay(mainWindow.getBounds(), width, heightPx)
+    : cornerBounds(width, heightPx);
+  mainWindow.setBounds(bounds, false);
   if (!hasShownWindow) {
     showMainWindow();
   }
@@ -334,6 +348,9 @@ ipcMain.handle("settings:update", (_event, patch) => {
     return publicState();
   }
   const previous = settings;
+  const cornerRequested = Boolean(
+    patch && typeof patch === "object" && Object.hasOwn(patch, "corner"),
+  );
   settings = sanitizeSettings(patch, settings);
   saveSettings(settingsFile, settings);
 
@@ -352,7 +369,9 @@ ipcMain.handle("settings:update", (_event, patch) => {
       fitWindow(lastContentHeight);
     }
   }
-  positionWindow();
+  if (cornerRequested || settings.displayId !== previous.displayId) {
+    positionWindow();
+  }
   refreshTrayMenu();
   return publicState();
 });
