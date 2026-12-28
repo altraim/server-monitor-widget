@@ -17,7 +17,7 @@ const {
 const { fetchStats } = require("./stats");
 
 const IS_WINDOWS = process.platform === "win32";
-const BASE_WIDTH = 340;
+const BASE_WIDTH = 180;
 const MIN_CSS_HEIGHT = 100;
 const MAX_CSS_HEIGHT = 2000;
 const FALLBACK_MAIN_HEIGHT = 400;

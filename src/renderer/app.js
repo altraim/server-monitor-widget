@@ -176,7 +176,7 @@
     const options = [];
     const primaryOption = document.createElement("option");
     primaryOption.value = "";
-    primaryOption.textContent = "Авто (основной монитор)";
+    primaryOption.textContent = "Авто (основной)";
     options.push(primaryOption);
 
     for (const display of state.displays) {

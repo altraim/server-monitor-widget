@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const appPaths = await packager({
   dir: root,
@@ -15,7 +17,7 @@ const appPaths = await packager({
   asar: true,
   prune: true,
   icon: path.join(root, "assets", "icon.ico"),
-  appVersion: "1.0.0",
+  appVersion: packageJson.version,
   ignore: [
     /^\/release/,
     /^\/scripts/,
