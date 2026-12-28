@@ -9,6 +9,8 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/settings.js && node --check src/stats.js && node --check src/renderer/app.js && node --check src/renderer/palettes.js",
+    "test": "node --test",
     "package:win": "node scripts/package-win.mjs"
   },
   "devDependencies": {

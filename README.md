@@ -1,5 +1,8 @@
 # Server Monitor Widget
 
+[![CI](https://github.com/altraim/server-monitor-widget/actions/workflows/ci.yml/badge.svg)](https://github.com/altraim/server-monitor-widget/actions/workflows/ci.yml)
+[![Release](https://github.com/altraim/server-monitor-widget/actions/workflows/release.yml/badge.svg)](https://github.com/altraim/server-monitor-widget/actions/workflows/release.yml)
+
 Портативный виджет рабочего стола Windows для мониторинга сервера `altraim.su`.
 
 Виджет показывает загрузку CPU, памяти и диска, а также температуры CPU, GPU, NVMe и RAM. По умолчанию данные берутся из `https://altraim.su/spy/api/stats` каждые 2 секунды. Адрес API можно изменить в настройках.
@@ -55,6 +58,25 @@ npm start
 В Linux работают интерфейс, запросы к API, прозрачность, палитры, размер, выбор угла и блокировка перетаскивания. Системный Acrylic, автозапуск Windows и некоторые особенности системного трея зависят от окружения рабочего стола. Для быстрой проверки интерфейса без Electron можно открыть `src/renderer/index.html` в браузере: вкладка использует демонстрационные данные.
 
 Для отладки можно задать `WIDGET_DEVTOOLS=1` и `WIDGET_STATS_URL` (начальный адрес API, если в настройках ещё нет сохранённого адреса).
+
+## CI/CD
+
+GitHub Actions настроены в `.github/workflows`:
+
+- `ci.yml` запускается при push в `main`, pull request и вручную. Проверяет синтаксис и тесты на Ubuntu и Windows.
+- `release.yml` запускается при push тега `v*` или вручную. Проверяет код, собирает Windows-пакет, загружает архив как артефакт, а для тега создаёт или обновляет GitHub Release.
+
+Релиз новой версии:
+
+```bash
+npm version patch --no-git-tag-version
+git add package.json package-lock.json
+git commit -m "Release v1.0.3"
+git tag v1.0.3
+git push origin main --tags
+```
+
+Версия в `package.json` должна совпадать с тегом без префикса `v`. Ручной запуск `release.yml` без тега собирает только артефакт без публикации релиза.
 
 ## Структура проекта
 
