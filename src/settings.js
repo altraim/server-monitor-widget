@@ -34,6 +34,8 @@ const DEFAULTS = {
   apiUrl: DEFAULT_API_URL,
   corner: "top-right",
   displayId: null,
+  windowX: null,
+  windowY: null,
   scale: 100,
   transparency: 45,
   blur: true,
@@ -68,6 +70,18 @@ function sanitizeSettings(input, base = DEFAULTS) {
     next.displayId = null;
   } else if (Number.isInteger(input.displayId)) {
     next.displayId = input.displayId;
+  }
+
+  if (input.windowX === null) {
+    next.windowX = null;
+  } else if (Number.isFinite(Number(input.windowX))) {
+    next.windowX = Math.round(Number(input.windowX));
+  }
+
+  if (input.windowY === null) {
+    next.windowY = null;
+  } else if (Number.isFinite(Number(input.windowY))) {
+    next.windowY = Math.round(Number(input.windowY));
   }
 
   if (input.scale !== undefined) {

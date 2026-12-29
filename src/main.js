@@ -44,6 +44,8 @@ let lastContentHeight = null;
 let hasShownWindow = false;
 let showFallbackTimer = null;
 let isQuitting = false;
+let ignoreMoveSave = false;
+let saveMoveTimer = null;
 
 function listDisplays() {
   const primary = screen.getPrimaryDisplay();
@@ -56,14 +58,15 @@ function listDisplays() {
   return displays;
 }
 
-function targetDisplay() {
-  if (settings.displayId !== null) {
-    const found = screen.getAllDisplays().find((display) => display.id === settings.displayId);
-    if (found) {
-      return found;
-    }
+function displayById(id) {
+  if (id === null) {
+    return null;
   }
-  return screen.getPrimaryDisplay();
+  return screen.getAllDisplays().find((display) => display.id === id) || null;
+}
+
+function targetDisplay() {
+  return displayById(settings.displayId) || screen.getPrimaryDisplay();
 }
 
 function publicState() {
@@ -192,12 +195,72 @@ function clampToDisplay(bounds, width, height) {
   };
 }
 
+function savedBounds(width, height) {
+  if (!Number.isInteger(settings.windowX) || !Number.isInteger(settings.windowY)) {
+    return null;
+  }
+  return clampToDisplay(
+    { x: settings.windowX, y: settings.windowY, width, height },
+    width,
+    height,
+  );
+}
+
+function applyWindowBounds(bounds) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  ignoreMoveSave = true;
+  mainWindow.setBounds(bounds, false);
+  ignoreMoveSave = false;
+}
+
+function persistWindowPosition() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  const bounds = mainWindow.getBounds();
+  const display = screen.getDisplayMatching(bounds);
+  const nextDisplayId = settings.displayId === null ? null : display.id;
+  const changed =
+    settings.windowX !== bounds.x ||
+    settings.windowY !== bounds.y ||
+    settings.displayId !== nextDisplayId;
+  if (!changed) {
+    return;
+  }
+  settings = sanitizeSettings(
+    { windowX: bounds.x, windowY: bounds.y, displayId: nextDisplayId },
+    settings,
+  );
+  saveSettings(settingsFile, settings);
+}
+
+function scheduleSaveWindowPosition() {
+  if (ignoreMoveSave || !hasShownWindow || !mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  if (saveMoveTimer) {
+    clearTimeout(saveMoveTimer);
+  }
+  saveMoveTimer = setTimeout(() => {
+    saveMoveTimer = null;
+    persistWindowPosition();
+  }, 150);
+}
+
 function positionWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) {
     return;
   }
   const [width, height] = mainWindow.getSize();
-  mainWindow.setBounds(cornerBounds(width, height), false);
+  const bounds = cornerBounds(width, height);
+  applyWindowBounds(bounds);
+  settings = sanitizeSettings(
+    { windowX: bounds.x, windowY: bounds.y },
+    settings,
+  );
+  saveSettings(settingsFile, settings);
 }
 
 function showMainWindow() {
@@ -234,9 +297,11 @@ function fitWindow(cssHeight) {
   const heightPx = lastContentHeight * scale;
   const bounds = hasShownWindow
     ? clampToDisplay(mainWindow.getBounds(), width, heightPx)
-    : cornerBounds(width, heightPx);
-  mainWindow.setBounds(bounds, false);
+    : (savedBounds(width, heightPx) || cornerBounds(width, heightPx));
+  applyWindowBounds(bounds);
   if (!hasShownWindow) {
+    settings = sanitizeSettings({ windowX: bounds.x, windowY: bounds.y }, settings);
+    saveSettings(settingsFile, settings);
     showMainWindow();
   }
 }
@@ -364,12 +429,14 @@ function createWindow() {
   mainWindow.on("close", (event) => {
     if (!isQuitting) {
       event.preventDefault();
+      persistWindowPosition();
       mainWindow.hide();
     }
   });
 
   mainWindow.on("show", refreshTrayMenu);
   mainWindow.on("hide", refreshTrayMenu);
+  mainWindow.on("moved", scheduleSaveWindowPosition);
 
   mainWindow.on("closed", () => {
     mainWindow = null;
@@ -456,7 +523,10 @@ if (!hasSingleInstanceLock) {
           mainWindow.webContents.send("settings:changed", publicState());
         }
       }
-      positionWindow();
+      const [width, height] = mainWindow.getSize();
+      const bounds = savedBounds(width, height) || cornerBounds(width, height);
+      applyWindowBounds(bounds);
+      persistWindowPosition();
     };
     screen.on("display-metrics-changed", reposition);
     screen.on("display-added", reposition);
@@ -465,6 +535,11 @@ if (!hasSingleInstanceLock) {
 
   app.on("before-quit", () => {
     isQuitting = true;
+    if (saveMoveTimer) {
+      clearTimeout(saveMoveTimer);
+      saveMoveTimer = null;
+    }
+    persistWindowPosition();
   });
 
   app.on("session-end", () => {
