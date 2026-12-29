@@ -435,7 +435,10 @@ function createWindow() {
   });
 
   mainWindow.on("show", refreshTrayMenu);
-  mainWindow.on("hide", refreshTrayMenu);
+  mainWindow.on("hide", () => {
+    refreshTrayMenu();
+    persistWindowPosition();
+  });
   mainWindow.on("moved", scheduleSaveWindowPosition);
 
   mainWindow.on("closed", () => {
@@ -544,6 +547,11 @@ if (!hasSingleInstanceLock) {
 
   app.on("session-end", () => {
     isQuitting = true;
+    if (saveMoveTimer) {
+      clearTimeout(saveMoveTimer);
+      saveMoveTimer = null;
+    }
+    persistWindowPosition();
   });
 
   app.on("window-all-closed", () => {
