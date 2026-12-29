@@ -36,10 +36,10 @@ const DEFAULTS = {
   displayId: null,
   scale: 100,
   transparency: 45,
-  blur: false,
+  blur: true,
   autoStart: false,
   dragLocked: false,
-  palette: "graphite",
+  palette: "amoled",
   custom: { ...CUSTOM_PALETTE_DEFAULT },
 };
 

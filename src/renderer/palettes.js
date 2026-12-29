@@ -6,6 +6,11 @@ const CUSTOM_PALETTE_DEFAULT = {
 };
 
 const PALETTES = {
+  amoled: {
+    name: "AMOLED",
+    tint: "#000000",
+    colors: { ...CUSTOM_PALETTE_DEFAULT },
+  },
   graphite: {
     name: "Graphite",
     tint: "#0b0d11",
