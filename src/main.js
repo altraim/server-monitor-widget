@@ -1,4 +1,5 @@
 const path = require("node:path");
+const { execFile } = require("node:child_process");
 const {
   app,
   BrowserWindow,
@@ -74,6 +75,30 @@ function publicState() {
   };
 }
 
+function applyNativeRoundedCorners() {
+  if (!IS_WINDOWS || !mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  try {
+    const handle = mainWindow.getNativeWindowHandle();
+    if (!handle || handle.length < 8) {
+      return;
+    }
+    const hwnd = handle.readBigUInt64LE(0).toString();
+    const script = [
+      "$ErrorActionPreference = 'SilentlyContinue';",
+      "Add-Type -Name Win32 -Namespace Dwm -MemberDefinition @'",
+      '[DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);',
+      "'@",
+      "$pref = 2;", // DWMWCP_ROUND
+      "[void][Dwm.Win32]::DwmSetWindowAttribute([IntPtr]::new([uint64]'" + hwnd + "'), 33, [ref]$pref, 4);",
+    ].join("\n");
+    execFile("powershell.exe", ["-NoProfile", "-NoLogo", "-Command", script], { windowsHide: true }, () => {});
+  } catch (error) {
+    console.warn(`server-monitor-widget: native rounded corners unavailable: ${error.message}`);
+  }
+}
+
 function applyMaterial(enabled) {
   if (!IS_WINDOWS || !mainWindow || mainWindow.isDestroyed()) {
     return;
@@ -83,6 +108,7 @@ function applyMaterial(enabled) {
   } catch (error) {
     console.warn(`server-monitor-widget: background material unavailable: ${error.message}`);
   }
+  applyNativeRoundedCorners();
 }
 
 function applyZoom() {
@@ -302,6 +328,7 @@ function createWindow() {
     frame: false,
     transparent: true,
     backgroundColor: "#00000000",
+    backgroundMaterial: settings.blur ? "acrylic" : "none",
     show: false,
     resizable: false,
     movable: !settings.dragLocked,
