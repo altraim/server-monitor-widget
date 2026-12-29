@@ -1,7 +1,7 @@
 {
   "name": "server-monitor-widget",
   "productName": "Server Monitor Widget",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Always-on-top desktop widget for the altraim.su server monitor",
   "main": "src/main.js",
   "private": true,
