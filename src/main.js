@@ -273,7 +273,11 @@ function showMainWindow() {
   }
   if (!hasShownWindow) {
     hasShownWindow = true;
-    positionWindow();
+    const [width, height] = mainWindow.getSize();
+    const bounds = savedBounds(width, height) || cornerBounds(width, height);
+    applyWindowBounds(bounds);
+    settings = sanitizeSettings({ windowX: bounds.x, windowY: bounds.y }, settings);
+    saveSettings(settingsFile, settings);
     applyMaterial(settings.blur);
     mainWindow.show();
     if (settings.blur) {
