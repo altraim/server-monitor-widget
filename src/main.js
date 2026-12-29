@@ -30,6 +30,11 @@ const ICON_PATH = path.join(
 
 app.setName("ServerMonitorWidget");
 
+if (process.platform === "linux") {
+  app.commandLine.appendSwitch("enable-transparent-visuals");
+}
+
+
 let mainWindow = null;
 let tray = null;
 let settings = null;

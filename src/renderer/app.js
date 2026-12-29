@@ -11,9 +11,7 @@
     widget: byId("widget"),
     mainView: byId("main-view"),
     settingsView: byId("settings-view"),
-    settingsOpen: byId("settings-open"),
     settingsBack: byId("settings-back"),
-    closeApp: byId("close-app"),
     statusDot: byId("status-dot"),
     host: byId("host"),
     stamp: byId("stamp"),
@@ -52,7 +50,7 @@
       displayId: null,
       scale: 100,
       transparency: 45,
-      blur: true,
+      blur: false,
       autoStart: false,
       dragLocked: false,
       palette: "graphite",
@@ -401,12 +399,7 @@
   }
 
   function bindEvents() {
-    els.settingsOpen.addEventListener("click", () => showView("settings"));
     els.settingsBack.addEventListener("click", () => showView("main"));
-    els.closeApp.addEventListener("click", async () => {
-      await flushSettings();
-      bridge.hide();
-    });
 
     for (const button of els.cornerButtons) {
       button.addEventListener("click", () => {

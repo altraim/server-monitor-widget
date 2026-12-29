@@ -36,7 +36,7 @@ const DEFAULTS = {
   displayId: null,
   scale: 100,
   transparency: 45,
-  blur: true,
+  blur: false,
   autoStart: false,
   dragLocked: false,
   palette: "graphite",
