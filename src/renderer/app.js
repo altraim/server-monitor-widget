@@ -25,6 +25,10 @@
     transparency: byId("transparency"),
     transparencyValue: byId("transparency-value"),
     blurToggle: byId("blur-toggle"),
+    windowBorderToggle: byId("window-border-toggle"),
+    textOutlineToggle: byId("text-outline-toggle"),
+    textContrast: byId("text-contrast"),
+    textContrastValue: byId("text-contrast-value"),
     autoStartToggle: byId("autostart-toggle"),
     dragToggle: byId("drag-toggle"),
     paletteGrid: byId("palette-grid"),
@@ -51,6 +55,9 @@
       scale: 100,
       transparency: 45,
       blur: true,
+      windowBorder: true,
+      textOutline: false,
+      textContrast: 100,
       autoStart: false,
       dragLocked: false,
       palette: "amoled",
@@ -114,6 +121,25 @@
     return `${red}, ${green}, ${blue}`;
   }
 
+  function clampChannel(value) {
+    return Math.max(0, Math.min(255, Math.round(value)));
+  }
+
+  function adjustContrast(hex, level) {
+    const value = String(hex).replace("#", "");
+    const channels = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16));
+    const factor = level / 100;
+    const adjusted = channels.map((channel) => clampChannel((channel - 128) * factor + 128));
+    return `#${adjusted.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  function applyTextContrast(level) {
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--text", adjustContrast("#e8edf2", level));
+    rootStyle.setProperty("--muted", adjustContrast("#9aa4b0", level));
+    rootStyle.setProperty("--dim", adjustContrast("#68717c", level));
+  }
+
   function activePalette() {
     const paletteId = state.settings.palette;
     if (paletteId === "custom") {
@@ -134,11 +160,17 @@
     rootStyle.setProperty("--tint-rgb", hexToRgbTriplet(palette.tint));
     const alpha = Math.max(0.15, 1 - state.settings.transparency / 100);
     rootStyle.setProperty("--surface-alpha", alpha.toFixed(2));
+    const textContrast = state.settings.textContrast ?? 100;
     for (const key of COLOR_KEYS) {
-      rootStyle.setProperty(`--${key}`, palette.colors[key]);
+      rootStyle.setProperty(`--${key}`, adjustContrast(palette.colors[key], textContrast));
     }
+    const contrast = (state.settings.textContrast ?? 100) / 100;
+    rootStyle.setProperty("--text-contrast", contrast.toFixed(2));
+    applyTextContrast(state.settings.textContrast ?? 100);
     document.body.classList.toggle("no-blur", !state.settings.blur);
     document.body.classList.toggle("drag-locked", state.settings.dragLocked);
+    document.body.classList.toggle("no-window-border", !state.settings.windowBorder);
+    document.body.classList.toggle("text-outline", Boolean(state.settings.textOutline));
     syncControls(palette);
   }
 
@@ -150,6 +182,10 @@
     els.scale.value = String(settings.scale);
     els.scaleValue.textContent = `${settings.scale}%`;
     els.blurToggle.checked = settings.blur;
+    els.windowBorderToggle.checked = settings.windowBorder;
+    els.textOutlineToggle.checked = settings.textOutline;
+    els.textContrast.value = String(settings.textContrast ?? 100);
+    els.textContrastValue.textContent = `${settings.textContrast ?? 100}%`;
     els.autoStartToggle.checked = settings.autoStart;
     els.dragToggle.checked = !settings.dragLocked;
     els.displaySelect.value = settings.displayId === null ? "" : String(settings.displayId);
@@ -438,6 +474,18 @@
 
     els.blurToggle.addEventListener("change", () => {
       updateSettings({ blur: els.blurToggle.checked }, true);
+    });
+
+    els.windowBorderToggle.addEventListener("change", () => {
+      updateSettings({ windowBorder: els.windowBorderToggle.checked }, true);
+    });
+
+    els.textOutlineToggle.addEventListener("change", () => {
+      updateSettings({ textOutline: els.textOutlineToggle.checked }, true);
+    });
+
+    els.textContrast.addEventListener("input", () => {
+      updateSettings({ textContrast: Number(els.textContrast.value) });
     });
 
     els.autoStartToggle.addEventListener("change", () => {

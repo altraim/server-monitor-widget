@@ -114,10 +114,34 @@
           <input type="range" id="transparency" min="0" max="85" step="5" value="45" aria-label="Прозрачность">
         </div>
 
+        <div class="setting-group">
+          <div class="setting-label">
+            <span>контраст текста</span>
+            <span id="text-contrast-value">100%</span>
+          </div>
+          <input type="range" id="text-contrast" min="60" max="160" step="5" value="100" aria-label="Контрастность текста">
+        </div>
+
         <div class="setting-group toggle-row">
           <span class="setting-name">стекло (blur)</span>
           <label class="switch">
             <input type="checkbox" id="blur-toggle">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="setting-group toggle-row">
+          <span class="setting-name">окантовка окна</span>
+          <label class="switch">
+            <input type="checkbox" id="window-border-toggle">
+            <span></span>
+          </label>
+        </div>
+
+        <div class="setting-group toggle-row">
+          <span class="setting-name">обводка текста</span>
+          <label class="switch">
+            <input type="checkbox" id="text-outline-toggle">
             <span></span>
           </label>
         </div>

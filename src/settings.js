@@ -39,6 +39,9 @@ const DEFAULTS = {
   scale: 100,
   transparency: 45,
   blur: true,
+  windowBorder: true,
+  textOutline: false,
+  textContrast: 100,
   autoStart: false,
   dragLocked: false,
   palette: "amoled",
@@ -100,6 +103,21 @@ function sanitizeSettings(input, base = DEFAULTS) {
 
   if (typeof input.blur === "boolean") {
     next.blur = input.blur;
+  }
+
+  if (typeof input.windowBorder === "boolean") {
+    next.windowBorder = input.windowBorder;
+  }
+
+  if (typeof input.textOutline === "boolean") {
+    next.textOutline = input.textOutline;
+  }
+
+  if (input.textContrast !== undefined) {
+    const value = Number(input.textContrast);
+    if (Number.isFinite(value)) {
+      next.textContrast = Math.round(Math.min(160, Math.max(60, value)));
+    }
   }
 
   if (typeof input.autoStart === "boolean") {
